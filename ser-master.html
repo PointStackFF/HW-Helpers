@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ser Master</title>
+  <style>
+    :root {
+      --bg: #0f0c29;
+      --card: rgba(255,255,255,0.07);
+      --card-border: rgba(255,255,255,0.12);
+      --purple: #a78bfa;
+      --pink: #f472b6;
+      --teal: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --white: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--white);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ========== SCREENS ========== */
+    .screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 24px 20px 32px;
+      animation: fadeIn 0.25s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ========== CARDS ========== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.1s;
+      letter-spacing: 0.3px;
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.9; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white;
+      font-size: 19px;
+      padding: 18px;
+    }
+    .btn-secondary {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--white);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--purple);
+      color: var(--purple);
+    }
+
+    /* ========== HOME SCREEN ========== */
+    #homeScreen {
+      justify-content: center;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .home-logo {
+      font-size: 72px;
+      line-height: 1;
+      filter: drop-shadow(0 0 20px rgba(167,139,250,0.5));
+    }
+
+    .home-title {
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+    .home-subtitle {
+      font-size: 16px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .best-score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(251,191,36,0.15);
+      border: 1px solid rgba(251,191,36,0.3);
+      border-radius: 99px;
+      padding: 8px 18px;
+      font-size: 15px;
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    .home-buttons { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ========== GAME SCREEN ========== */
+    #gameScreen { gap: 16px; }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lives { display: flex; gap: 4px; font-size: 22px; }
+    .heart { transition: all 0.3s; }
+    .heart.lost { opacity: 0.2; filter: grayscale(1); transform: scale(0.85); }
+
+    .score-display {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--yellow);
+    }
+
+    .streak-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(251,191,36,0.15);
+      border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--yellow);
+      min-width: 58px;
+      justify-content: center;
+    }
+    .streak-badge.hot { background: rgba(249,115,22,0.2); border-color: rgba(249,115,22,0.4); color: #fb923c; }
+
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      transition: width 0.4s ease;
+    }
+
+    .level-badge {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .level-badge span { color: var(--purple); }
+
+    .question-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      min-height: 180px;
+    }
+
+    .q-type-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      align-self: flex-start;
+    }
+    .q-type-tag.conjugate { background: rgba(167,139,250,0.2); color: var(--purple); }
+    .q-type-tag.sentence { background: rgba(244,114,182,0.2); color: var(--pink); }
+    .q-type-tag.reverse { background: rgba(52,211,153,0.2); color: var(--teal); }
+
+    .question-text {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .question-text .blank {
+      display: inline-block;
+      border-bottom: 3px solid var(--purple);
+      min-width: 60px;
+      color: var(--purple);
+    }
+    .question-sub {
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .ans-btn {
+      padding: 18px 12px;
+      border-radius: 16px;
+      border: 2px solid var(--card-border);
+      background: var(--card);
+      color: var(--white);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ans-btn:active:not(:disabled) { transform: scale(0.96); }
+    .ans-btn:disabled { cursor: default; }
+    .ans-btn.correct {
+      border-color: var(--teal);
+      background: rgba(52,211,153,0.2);
+      color: var(--teal);
+    }
+    .ans-btn.wrong {
+      border-color: var(--red);
+      background: rgba(248,113,113,0.15);
+      color: var(--red);
+    }
+    .ans-btn.reveal {
+      border-color: var(--teal);
+      background: rgba(52,211,153,0.1);
+      color: var(--teal);
+    }
+
+    .feedback-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      text-align: center;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .feedback-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .feedback-toast.hide {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.3);
+      transition: all 0.3s ease;
+    }
+    .feedback-toast .icon { font-size: 64px; line-height: 1; }
+    .feedback-toast .pts {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--teal);
+      margin-top: 4px;
+    }
+
+    .ref-btn-game {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .ref-btn-game:active { color: var(--purple); }
+
+    /* ========== LEVEL UP SCREEN ========== */
+    #levelUpScreen {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+    }
+    .levelup-icon { font-size: 80px; animation: bounce 0.6s ease infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+    .levelup-title { font-size: 32px; font-weight: 900; color: var(--yellow); }
+    .levelup-sub { font-size: 16px; color: var(--muted); }
+    .stars { font-size: 36px; letter-spacing: 4px; }
+
+    /* ========== GAME OVER SCREEN ========== */
+    #gameOverScreen {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+    .over-icon { font-size: 80px; }
+    .over-title { font-size: 30px; font-weight: 900; }
+    .final-score-card {
+      width: 100%;
+      text-align: center;
+    }
+    .final-score-num {
+      font-size: 56px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .final-score-label { font-size: 14px; color: var(--muted); margin-top: 2px; }
+    .new-best { color: var(--yellow); font-size: 15px; font-weight: 700; margin-top: 8px; }
+    .over-buttons { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+    /* ========== REFERENCE SCREEN ========== */
+    #refScreen { gap: 20px; }
+    .ref-title {
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .ref-subtitle { text-align: center; font-size: 14px; color: var(--muted); margin-top: -12px; }
+    .tense-table { width: 100%; border-collapse: collapse; }
+    .tense-table th {
+      text-align: left;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: 6px 10px 10px;
+      font-weight: 600;
+    }
+    .tense-table td {
+      padding: 12px 10px;
+      font-size: 17px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .tense-table td:first-child { color: var(--muted); font-weight: 500; }
+    .tense-table td:last-child { font-weight: 700; color: var(--white); }
+    .tense-table td .conj { color: var(--purple); font-size: 19px; }
+    .tense-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--purple);
+      padding: 4px 0 8px;
+    }
+
+    /* ========== SHAKE ANIMATION ========== */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.4s ease; }
+
+    /* ========== CONFETTI ========== */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 200;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== HOME SCREEN ===== -->
+  <div id="homeScreen" class="screen active">
+    <div class="home-logo">&#127981;</div>
+    <div>
+      <div class="home-title">Ser Master</div>
+      <div class="home-subtitle">Master the Spanish verb SER</div>
+    </div>
+    <div style="display:flex;justify-content:center">
+      <div class="best-score-badge">
+        <span>&#11088;</span>
+        <span>Best: <span id="bestScoreHome">0</span></span>
+      </div>
+    </div>
+    <div class="home-buttons">
+      <button class="btn btn-primary" onclick="startGame()">&#127918; Play!</button>
+      <button class="btn btn-secondary" onclick="showRef()">&#128218; Reference Table</button>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="gameScreen" class="screen">
+    <div class="game-header">
+      <div class="lives" id="livesDisplay"></div>
+      <div class="streak-badge" id="streakBadge">&#128293; 0</div>
+      <div class="score-display" id="scoreDisplay">0</div>
+    </div>
+
+    <div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="level-badge" style="margin-top:6px">Level <span id="levelLabel">1</span> &mdash; <span id="qCountLabel">0 / 10</span></div>
+    </div>
+
+    <div class="question-card card" id="questionCard">
+      <div id="qTypeTag" class="q-type-tag conjugate">Conjugate</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="question-sub" id="questionSub"></div>
+    </div>
+
+    <div class="answers-grid" id="answersGrid"></div>
+
+    <button class="ref-btn-game" onclick="showRef(true)">&#128218; Reference Table</button>
+  </div>
+
+  <!-- ===== LEVEL UP SCREEN ===== -->
+  <div id="levelUpScreen" class="screen">
+    <div class="levelup-icon">&#127881;</div>
+    <div class="levelup-title" id="levelUpTitle">Level Up!</div>
+    <div class="stars" id="levelStars">&#11088;&#11088;&#11088;</div>
+    <div class="levelup-sub" id="levelUpSub">Keep going!</div>
+    <button class="btn btn-primary" onclick="continueGame()" style="width:100%">&#9654; Continue</button>
+  </div>
+
+  <!-- ===== GAME OVER SCREEN ===== -->
+  <div id="gameOverScreen" class="screen">
+    <div class="over-icon" id="overIcon">&#128165;</div>
+    <div class="over-title" id="overTitle">Game Over</div>
+    <div class="card final-score-card">
+      <div class="final-score-num" id="finalScore">0</div>
+      <div class="final-score-label">Final Score</div>
+      <div class="new-best" id="newBestLabel" style="display:none">&#127942; New Best Score!</div>
+    </div>
+    <div class="card" id="statsSummary" style="width:100%;display:flex;gap:20px;justify-content:center;text-align:center">
+      <div><div style="font-size:22px;font-weight:800;color:var(--teal)" id="statCorrect">0</div><div style="font-size:12px;color:var(--muted)">Correct</div></div>
+      <div><div style="font-size:22px;font-weight:800;color:var(--red)" id="statWrong">0</div><div style="font-size:12px;color:var(--muted)">Wrong</div></div>
+      <div><div style="font-size:22px;font-weight:800;color:var(--yellow)" id="statBestStreak">0</div><div style="font-size:12px;color:var(--muted)">Best Streak</div></div>
+    </div>
+    <div class="over-buttons">
+      <button class="btn btn-primary" onclick="startGame()">&#128260; Play Again</button>
+      <button class="btn btn-secondary" onclick="showScreen('homeScreen')">&#127968; Home</button>
+    </div>
+  </div>
+
+  <!-- ===== REFERENCE SCREEN ===== -->
+  <div id="refScreen" class="screen">
+    <button class="btn btn-secondary" onclick="backFromRef()" style="align-self:flex-start;width:auto;padding:10px 18px;font-size:15px">&#8592; Back</button>
+    <div class="ref-title">Verb: SER</div>
+    <div class="ref-subtitle">to be (permanent/inherent)</div>
+
+    <div class="card">
+      <div class="tense-section-title">Present Tense &mdash; Presente</div>
+      <table class="tense-table">
+        <tr><th>Pronoun</th><th>Conjugation</th><th>Meaning</th></tr>
+        <tr><td>yo</td><td><span class="conj">soy</span></td><td>I am</td></tr>
+        <tr><td>t&uacute;</td><td><span class="conj">eres</span></td><td>you are</td></tr>
+        <tr><td>&eacute;l / ella</td><td><span class="conj">es</span></td><td>he / she is</td></tr>
+        <tr><td>usted</td><td><span class="conj">es</span></td><td>you are (formal)</td></tr>
+        <tr><td>nosotros</td><td><span class="conj">somos</span></td><td>we are</td></tr>
+        <tr><td>vosotros</td><td><span class="conj">sois</span></td><td>you all are</td></tr>
+        <tr><td>ellos / ellas</td><td><span class="conj">son</span></td><td>they are</td></tr>
+        <tr><td>ustedes</td><td><span class="conj">son</span></td><td>you all are</td></tr>
+      </table>
+    </div>
+
+    <div class="card" style="font-size:14px;color:var(--muted);line-height:1.6">
+      <strong style="color:var(--white)">When to use SER:</strong><br>
+      Identity &bull; Nationality &bull; Origin &bull; Profession &bull; Characteristics &bull; Time &amp; dates &bull; Relationships
+    </div>
+  </div>
+
+  <!-- Feedback Toast -->
+  <div class="feedback-toast" id="feedbackToast">
+    <div class="icon" id="toastIcon"></div>
+    <div class="pts" id="toastPts"></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const TENSES = {
+  present: {
+    label: 'Present',
+    conjugations: {
+      'yo': 'soy',
+      'tú': 'eres',
+      'él/ella': 'es',
+      'usted': 'es',
+      'nosotros': 'somos',
+      'vosotros': 'sois',
+      'ellos/ellas': 'son',
+      'ustedes': 'son'
+    },
+    sentences: [
+      // yo
+      { text: 'Yo ___ estudiante.', answer: 'soy', pronoun: 'yo' },
+      { text: 'Yo ___ alto y fuerte.', answer: 'soy', pronoun: 'yo' },
+      { text: 'Yo ___ de los Estados Unidos.', answer: 'soy', pronoun: 'yo' },
+      { text: 'Yo ___ el mejor jugador.', answer: 'soy', pronoun: 'yo' },
+      { text: 'Yo ___ muy trabajador.', answer: 'soy', pronoun: 'yo' },
+      // tú
+      { text: 'Tú ___ muy inteligente.', answer: 'eres', pronoun: 'tú' },
+      { text: '¿Tú ___ de España?', answer: 'eres', pronoun: 'tú' },
+      { text: 'Tú ___ mi mejor amigo.', answer: 'eres', pronoun: 'tú' },
+      { text: 'Tú ___ muy simpático.', answer: 'eres', pronoun: 'tú' },
+      { text: '¿Tú ___ médico?', answer: 'eres', pronoun: 'tú' },
+      // él/ella
+      { text: 'Ella ___ mi maestra.', answer: 'es', pronoun: 'él/ella' },
+      { text: 'Mi perro ___ negro.', answer: 'es', pronoun: 'él/ella' },
+      { text: 'La pizza ___ deliciosa.', answer: 'es', pronoun: 'él/ella' },
+      { text: 'Él ___ muy inteligente.', answer: 'es', pronoun: 'él/ella' },
+      { text: 'Mi mamá ___ doctora.', answer: 'es', pronoun: 'él/ella' },
+      { text: 'El libro ___ interesante.', answer: 'es', pronoun: 'él/ella' },
+      { text: 'Mi hermano ___ alto.', answer: 'es', pronoun: 'él/ella' },
+      { text: 'La clase ___ difícil.', answer: 'es', pronoun: 'él/ella' },
+      // usted
+      { text: 'Usted ___ el doctor.', answer: 'es', pronoun: 'usted' },
+      { text: 'Usted ___ muy amable.', answer: 'es', pronoun: 'usted' },
+      // nosotros
+      { text: 'Nosotros ___ amigos.', answer: 'somos', pronoun: 'nosotros' },
+      { text: 'Nosotros ___ de México.', answer: 'somos', pronoun: 'nosotros' },
+      { text: 'Nosotros ___ estudiantes.', answer: 'somos', pronoun: 'nosotros' },
+      { text: 'Nosotros ___ hermanos.', answer: 'somos', pronoun: 'nosotros' },
+      // vosotros
+      { text: 'Vosotros ___ españoles.', answer: 'sois', pronoun: 'vosotros' },
+      { text: 'Vosotros ___ muy listos.', answer: 'sois', pronoun: 'vosotros' },
+      // ellos/ellas/ustedes
+      { text: 'Ellos ___ de México.', answer: 'son', pronoun: 'ellos/ellas' },
+      { text: 'Ellas ___ hermanas.', answer: 'son', pronoun: 'ellos/ellas' },
+      { text: 'Mis amigos ___ muy divertidos.', answer: 'son', pronoun: 'ellos/ellas' },
+      { text: 'Ustedes ___ los campeones.', answer: 'son', pronoun: 'ustedes' },
+      { text: 'Los gatos ___ inteligentes.', answer: 'son', pronoun: 'ellos/ellas' },
+      { text: 'Las flores ___ bonitas.', answer: 'son', pronoun: 'ellos/ellas' },
+      { text: 'Mis padres ___ simpáticos.', answer: 'son', pronoun: 'ellos/ellas' },
+    ]
+  }
+};
+
+// ============================================================
+//  GAME STATE
+// ============================================================
+let state = {
+  score: 0,
+  lives: 3,
+  streak: 0,
+  bestStreak: 0,
+  level: 1,
+  qInLevel: 0,
+  totalCorrect: 0,
+  totalWrong: 0,
+  answering: false,
+  selectedTenses: 'present',
+  fromGame: false
+};
+
+let bestScore = parseInt(localStorage.getItem('serBest') || '0');
+
+// ============================================================
+//  SCREEN MANAGEMENT
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showRef(fromGame = false) {
+  state.fromGame = fromGame;
+  showScreen('refScreen');
+}
+
+function backFromRef() {
+  if (state.fromGame) {
+    showScreen('gameScreen');
+  } else {
+    showScreen('homeScreen');
+  }
+}
+
+// ============================================================
+//  HOME
+// ============================================================
+function updateBestScoreHome() {
+  document.getElementById('bestScoreHome').textContent = bestScore;
+}
+
+// ============================================================
+//  GAME INIT
+// ============================================================
+function startGame() {
+  state = {
+    score: 0,
+    lives: 3,
+    streak: 0,
+    bestStreak: 0,
+    level: 1,
+    qInLevel: 0,
+    totalCorrect: 0,
+    totalWrong: 0,
+    answering: false,
+    fromGame: false
+  };
+  updateHUD();
+  showScreen('gameScreen');
+  nextQuestion();
+}
+
+// ============================================================
+//  QUESTION GENERATION
+// ============================================================
+function getTensesForLevel() {
+  return ['present'];
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function getWrongAnswers(correctAnswer, pool, count = 3) {
+  const wrongs = [...new Set(pool.filter(v => v !== correctAnswer))];
+  return shuffle(wrongs).slice(0, count);
+}
+
+let currentQuestion = null;
+
+function nextQuestion() {
+  const tenses = getTensesForLevel();
+  const tenseKey = pickRandom(tenses);
+  const tenseData = TENSES[tenseKey];
+
+  // Question type weights: more conjugate early, add sentence + reverse later
+  const types = ['conjugate', 'conjugate', 'sentence'];
+  if (state.level >= 2) types.push('reverse');
+  const qType = pickRandom(types);
+
+  const conjEntries = Object.entries(tenseData.conjugations);
+  const allValues = Object.values(tenseData.conjugations);
+
+  let question = {};
+
+  if (qType === 'conjugate') {
+    // Forward: given pronoun → pick conjugation
+    const [pronoun, answer] = pickRandom(conjEntries);
+    const wrongs = getWrongAnswers(answer, allValues);
+    question = {
+      type: 'conjugate',
+      tense: tenseKey,
+      prompt: pronoun,
+      sub: `"${tenseData.label}" form of SER`,
+      answer,
+      choices: shuffle([answer, ...wrongs])
+    };
+  } else if (qType === 'sentence') {
+    const sent = pickRandom(tenseData.sentences);
+    const wrongs = getWrongAnswers(sent.answer, allValues);
+    question = {
+      type: 'sentence',
+      tense: tenseKey,
+      prompt: sent.text,
+      sub: `Fill in the blank with the correct form`,
+      answer: sent.answer,
+      choices: shuffle([sent.answer, ...wrongs])
+    };
+  } else {
+    // Reverse: given conjugation → pick pronoun (avoid ambiguous forms)
+    const unambiguous = conjEntries.filter(([, v]) =>
+      conjEntries.filter(([, v2]) => v2 === v).length === 1
+    );
+    const [pronoun, answer] = pickRandom(unambiguous.length ? unambiguous : conjEntries);
+    const pronouns = conjEntries.map(([p]) => p);
+    const wrongPronouns = pronouns.filter(p => TENSES[tenseKey].conjugations[p] !== answer);
+    const wrongs = shuffle(wrongPronouns).slice(0, 3);
+    question = {
+      type: 'reverse',
+      tense: tenseKey,
+      prompt: answer,
+      sub: `Which pronoun uses this form?`,
+      answer: pronoun,
+      choices: shuffle([pronoun, ...wrongs])
+    };
+  }
+
+  currentQuestion = question;
+  renderQuestion(question);
+}
+
+// ============================================================
+//  RENDER QUESTION
+// ============================================================
+function renderQuestion(q) {
+  // Tag
+  const tag = document.getElementById('qTypeTag');
+  if (q.type === 'conjugate') { tag.textContent = 'Conjugate'; tag.className = 'q-type-tag conjugate'; }
+  else if (q.type === 'sentence') { tag.textContent = 'Fill in the Blank'; tag.className = 'q-type-tag sentence'; }
+  else { tag.textContent = 'Identify Pronoun'; tag.className = 'q-type-tag reverse'; }
+
+  // Prompt
+  const qText = document.getElementById('questionText');
+  if (q.type === 'sentence') {
+    qText.innerHTML = q.prompt.replace('___', '<span class="blank">___</span>');
+  } else {
+    qText.textContent = q.prompt;
+  }
+
+  document.getElementById('questionSub').textContent = q.sub;
+
+  // Answers
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = '';
+  q.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn';
+    btn.textContent = choice;
+    btn.onclick = () => handleAnswer(choice, btn);
+    grid.appendChild(btn);
+  });
+}
+
+// ============================================================
+//  ANSWER HANDLING
+// ============================================================
+function handleAnswer(choice, btn) {
+  if (state.answering) return;
+  state.answering = true;
+
+  const correct = choice === currentQuestion.answer;
+  const allBtns = document.querySelectorAll('.ans-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (correct) {
+    btn.classList.add('correct');
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+    // Score: base 10, streak bonuses
+    let pts = 10;
+    if (state.streak >= 5) pts = 30;
+    else if (state.streak >= 3) pts = 20;
+    state.score += pts;
+    state.totalCorrect++;
+
+    showToast('correct', pts);
+    if (state.streak >= 3) spawnConfetti();
+  } else {
+    btn.classList.add('wrong');
+    state.streak = 0;
+    state.lives--;
+    state.totalWrong++;
+
+    // Highlight correct answer
+    allBtns.forEach(b => {
+      if (b.textContent === currentQuestion.answer) b.classList.add('reveal');
+    });
+
+    showToast('wrong', 0);
+    shakeCard();
+  }
+
+  updateHUD();
+  state.qInLevel++;
+
+  setTimeout(() => {
+    hideFeedback();
+    if (state.lives <= 0) {
+      endGame();
+    } else if (state.qInLevel >= 10) {
+      showLevelUp();
+    } else {
+      state.answering = false;
+      nextQuestion();
+    }
+  }, 1100);
+}
+
+// ============================================================
+//  HUD
+// ============================================================
+function updateHUD() {
+  // Lives
+  const livesEl = document.getElementById('livesDisplay');
+  livesEl.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart' + (i >= state.lives ? ' lost' : '');
+    h.textContent = '❤️';
+    livesEl.appendChild(h);
+  }
+
+  // Score
+  document.getElementById('scoreDisplay').textContent = state.score;
+
+  // Streak
+  const sb = document.getElementById('streakBadge');
+  sb.textContent = '🔥 ' + state.streak;
+  sb.className = 'streak-badge' + (state.streak >= 3 ? ' hot' : '');
+
+  // Progress
+  const pct = (state.qInLevel / 10) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('qCountLabel').textContent = state.qInLevel + ' / 10';
+  document.getElementById('levelLabel').textContent = state.level;
+}
+
+// ============================================================
+//  FEEDBACK
+// ============================================================
+function showToast(type, pts) {
+  const toast = document.getElementById('feedbackToast');
+  const icon = document.getElementById('toastIcon');
+  const ptsEl = document.getElementById('toastPts');
+
+  if (type === 'correct') {
+    const icons = ['✅', '⭐', '🎯', '💥', '🔥'];
+    icon.textContent = state.streak >= 3 ? '🔥' : icons[Math.floor(Math.random() * icons.length)];
+    ptsEl.textContent = '+' + pts + ' pts' + (state.streak >= 3 ? ' 🔥x' + (state.streak >= 5 ? '3' : '2') : '');
+  } else {
+    icon.textContent = '💔';
+    ptsEl.textContent = '¡Incorrecto!';
+    ptsEl.style.color = 'var(--red)';
+  }
+  if (type === 'correct') ptsEl.style.color = 'var(--teal)';
+
+  toast.classList.remove('hide');
+  toast.classList.add('show');
+}
+
+function hideFeedback() {
+  const toast = document.getElementById('feedbackToast');
+  toast.classList.remove('show');
+  toast.classList.add('hide');
+  setTimeout(() => toast.classList.remove('hide'), 300);
+}
+
+function shakeCard() {
+  const card = document.getElementById('questionCard');
+  card.classList.remove('shake');
+  void card.offsetWidth;
+  card.classList.add('shake');
+  setTimeout(() => card.classList.remove('shake'), 500);
+}
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+function spawnConfetti() {
+  const colors = ['#a78bfa', '#f472b6', '#34d399', '#fbbf24', '#60a5fa'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top = '-10px';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.width = el.style.height = (6 + Math.random() * 8) + 'px';
+    el.style.animationDuration = (1.2 + Math.random() * 1.2) + 's';
+    el.style.animationDelay = Math.random() * 0.4 + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2800);
+  }
+}
+
+// ============================================================
+//  LEVEL UP
+// ============================================================
+function showLevelUp() {
+  const accuracy = Math.round((state.totalCorrect / (state.totalCorrect + state.totalWrong)) * 100) || 0;
+  const stars = accuracy >= 90 ? '⭐⭐⭐' : accuracy >= 70 ? '⭐⭐' : '⭐';
+  document.getElementById('levelStars').textContent = stars;
+  document.getElementById('levelUpTitle').textContent = 'Level ' + state.level + ' Complete!';
+  document.getElementById('levelUpSub').textContent = accuracy + '% accuracy this round. Keep it up!';
+  spawnConfetti();
+  showScreen('levelUpScreen');
+}
+
+function continueGame() {
+  state.level++;
+  state.qInLevel = 0;
+  state.answering = false;
+  updateHUD();
+  showScreen('gameScreen');
+  nextQuestion();
+}
+
+// ============================================================
+//  GAME OVER
+// ============================================================
+function endGame() {
+  const isNew = state.score > bestScore;
+  if (isNew) {
+    bestScore = state.score;
+    localStorage.setItem('serBest', bestScore);
+    updateBestScoreHome();
+  }
+
+  const accuracy = state.totalCorrect + state.totalWrong > 0
+    ? Math.round((state.totalCorrect / (state.totalCorrect + state.totalWrong)) * 100)
+    : 0;
+
+  document.getElementById('overIcon').textContent = accuracy >= 80 ? '🏆' : accuracy >= 50 ? '😅' : '💔';
+  document.getElementById('overTitle').textContent = accuracy >= 80 ? 'Excellent Work!' : accuracy >= 50 ? 'Good Try!' : 'Game Over!';
+  document.getElementById('finalScore').textContent = state.score;
+  document.getElementById('newBestLabel').style.display = isNew ? 'block' : 'none';
+  document.getElementById('statCorrect').textContent = state.totalCorrect;
+  document.getElementById('statWrong').textContent = state.totalWrong;
+  document.getElementById('statBestStreak').textContent = state.bestStreak;
+
+  if (accuracy >= 70) spawnConfetti();
+  showScreen('gameOverScreen');
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+updateBestScoreHome();
+</script>
+</body>
+</html>
